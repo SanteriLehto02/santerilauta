@@ -1,0 +1,15 @@
+Toiminnallisuus
+
+
+home jossa uusimmat lagat //done
+voi avata laudan jossa näkyy lankoja //done
+voi avatalangan//done
+voi tehdä langan//done
+
+
+näkee ap postauksen ja id:t
+
+
+
+
+
