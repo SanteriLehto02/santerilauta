@@ -1,0 +1,15 @@
+.threadscontainer {
+    display: flex;
+    flex-wrap: wrap; /* allows items to go to next line */
+    gap: 10px;       /* spacing between items */
+    flex: 1;
+}
+
+.threadsHome {
+    border: 1px solid #ccc;
+    padding: 10px;
+    text-align: center;
+    width: 200px;       /* fixed size for each thread card */
+    box-sizing: border-box;
+    cursor: pointer;    /* clickable look */
+}

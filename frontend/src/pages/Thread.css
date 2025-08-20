@@ -1,0 +1,13 @@
+.StartingPost{
+    background-color: darkgrey;
+}
+
+.Posts{
+    background-color: lightgray;
+}
+
+.post{
+    padding: 20px;
+    margin-bottom: 16px;
+    background-color: darkgray;
+}
