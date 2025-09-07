@@ -73,11 +73,44 @@ async function getPosts(id) {
           const data =  await response.json()
 
           console.log("posts",data);
-          await  getPostsImage(data)
+          let datawihtimages = await  getPostsImage(data)
+
+          console.log("before calling replies data", datawihtimages);
+          await setUpReplies(datawihtimages)
           //setPosts(data)
         }catch{
                   
         }
+
+
+        
+
+        
+}
+async function setUpReplies(data) {
+    let updatedPosts = []
+    console.log("data before setUpReplies", data);
+    
+    for (let index = 0; index < data.length; index++) {
+      const element = data[index];
+      if (Array.isArray(element.Replies) && element.Replies.length > 0) {
+          let repliePost = getPostById(data,element.Replies[0])
+          console.log("sasasdsa");
+
+          updatedPosts.push({
+          ...element,
+          repliePost: repliePost,
+          });
+      }else{
+            updatedPosts.push(element)
+      }
+    }
+    console.log("with replies?",updatedPosts);
+    
+    setPosts(updatedPosts)
+}
+function getPostById(posts, id) {
+  return posts.find(post => post.Id === id) || null;
 }
 async function getPostsImage(data) {
   console.log("get post image called");
@@ -129,7 +162,9 @@ async function getPostsImage(data) {
 
     console.log("updated posts", updatedPosts);
     
-    setPosts(updatedPosts)
+    
+
+    return updatedPosts
 }
 async function sendImage(id) {
     if (!image) {
@@ -153,63 +188,7 @@ async function sendImage(id) {
 
         console.log("post image response",response);
 }
-/*
-async function addPostToThread(id,answerpostId) {
-      console.log("add post to thread");
-        console.log(text);
-        let replies = []
-        if (answerpostId > 0) {
-            replies.push(answerpostId)
-        }
-        if (id == "" || text == "") {
-            alert("Fill up all fieds to create thread");
-            return
-        }
-        let hasimage = "false"
-        const formData = new FormData();
-        formData.append('threadId', id);
-        formData.append('Text', text);
-        if (image == null) {
-            formData.append('HasImage', "false");
-            console.log("no image");
-        }else{
-            formData.append('HasImage', "true");
-            console.log("has image");
-            hasimage = "true"
-        }
 
-        if (replies && replies.length > 0) {
-          formData.append('replies', JSON.stringify(replies));
-          console.log("replies", replies);
-        } else {
-          formData.append('Replies', "[]"); // empty array
-          console.log("no replies");
-        }
-        console.log("formdata",formData);
-        
-        const response = await fetch("http://localhost:8080/posts/post/", {
-        method: "POST",
-
-        body: formData
-        });
-        if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-        }
-
-        const dataFromPost = await response.json();
-
-        console.log(dataFromPost);
-        console.log(hasimage);
-        
-        if (dataFromPost > 0 && hasimage == "true") {
-            console.log("call send image");
-            await sendImage(dataFromPost)
-            
-        }
-    setText("")
-    await getPosts(id)
-}
- */
 async function addPostToThread(id, answerpostId) {
   console.log("add post to thread");
   console.log(text);
@@ -226,12 +205,12 @@ async function addPostToThread(id, answerpostId) {
 
   const hasImage = image != null;
 
-  // Create a JSON object instead of FormData
+
   const payload = {
-    threadId: Number(id),    // make sure this is a number
+    threadId: Number(id),   
     Text: text,
     hasImage: hasImage,
-    replies: replies         // this is already an array
+    replies: replies        
   };
 
   console.log("payload", payload);
@@ -241,7 +220,7 @@ async function addPostToThread(id, answerpostId) {
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload),  // send JSON string
+    body: JSON.stringify(payload),
   });
 
   if (!response.ok) {
@@ -270,7 +249,95 @@ async function addPostToThread(id, answerpostId) {
         }
     };
 
-    
+  return(
+      <div className="Thread">
+        <h1>Thread</h1>
+        {thread == null ? 
+          <h2>no original post</h2> 
+      : <div className="StartingPost">
+        <h4>AP</h4>
+          {imageUrl && <img src={imageUrl} alt="Thread Image" />}
+          <h2>{thread.Title}</h2>
+          <h3>{thread.Text}</h3>
+          
+        </div> 
+        }
+        
+
+        <div className="Posts">
+             { posts != undefined || posts.length > 0 ? 
+              (posts.map(post => (
+              <div className="post"
+                key={post.Id} 
+              >
+                <div className="topBar">
+                  {post.Id}
+                  <button onClick={() => {
+                  setPosts(posts.map(p =>
+                    p.Id === post.Id ? { ...p, answerOpen: !p.answerOpen } : p
+                  ));
+                  setPostToAnswer(post.Id);
+                  console.log("answer open clicked");
+                  
+                  }}>Answer</button>
+                </div>
+                {post.Replies != null && post.Replies.length > 0 && post.repliePost != null &&
+                <div className="postToAnswer">
+                    <div className="postToAnswerId">
+                      <h6>{post.repliePost.Id}</h6>
+                    </div>
+
+                    <div className="postToAnswerRow">
+                      {(post.repliePost.image?.startsWith("http") || post.repliePost.image?.startsWith("blob:")) && (
+                        <img
+                          src={post.repliePost.image}
+                          style={{ width: "20%", maxWidth: "100px", height: "auto" }}
+                        />
+                      )}
+                      <h6>{post.repliePost.Text}</h6>
+                    </div>
+                  </div>}
+                <div className="postContent">
+                  {(post.image?.startsWith("http") || post.image?.startsWith("blob:")) && (
+                
+                  <img
+                    src={post.image}
+                    //alt={thread.text || "Thread image"}
+                    style={{ width: "50%", maxWidth: "200px", height: "auto" }}
+                  />
+                  )}
+                  {post.Text}
+                  {post.answerOpen && postToAnswer == post.Id && 
+                  <div className="postAnswer">
+                    <input
+                      type="text"
+                      placeholder="Text"
+                      value={text}
+                      onChange={(e) => setText(e.target.value)}
+                      />
+
+                      <input type="file" accept="image/*" onChange={iamgeOnChange} />
+                   <button onClick={() => addPostToThread(id,post.Id)}>Answer</button>
+                  </div>
+                }
+                </div>
+              </div>)))  : <p>no post :/</p>}
+        </div>
+
+        <div className="addPostToThread">
+
+        <input
+        type="text"
+        placeholder="Text"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        />
+
+        <input type="file" accept="image/*" onChange={iamgeOnChange} />
+        <button className="addPostButton" onClick={() =>addPostToThread(id,null) }>Add post</button>
+      </div>
+    </div>
+  ) /*
   return (
     <div className="Thread">
         <h1>Thread</h1>
@@ -290,7 +357,18 @@ async function addPostToThread(id, answerpostId) {
               (posts.map(post => (
               <div className="post"
                 key={post.Id} 
-              > {post.Replies != null && post.Replies.length > 0 && <h5>replies to post{post.Replies}</h5>}
+              > {post.Replies != null && post.Replies.length > 0 && post.repliePost != null &&
+                <div className="postToAnswer">
+                  {(post.repliePost.image?.startsWith("http") || post.repliePost.image?.startsWith("blob:")) && (
+                    <img
+                      src={post.repliePost.image}
+                      //alt={thread.text || "Thread image"}
+                      style={{ width: "20%", maxWidth: "100", height: "auto" }}
+                    />
+                  )}
+                  <h6>{post.repliePost.Id}</h6>
+                  <h6>{post.repliePost.Text}</h6>
+                </div>}
               
                 <button onClick={() => {
                   setPosts(posts.map(p =>
@@ -301,8 +379,10 @@ async function addPostToThread(id, answerpostId) {
                   
                 }}
               >Answer</button>
+                <h4>{post.Id}</h4>
                 {post.SenderId === thread.op ? <h4>AP</h4> : <h4>{post.SenderId}</h4>}
                 {(post.image?.startsWith("http") || post.image?.startsWith("blob:")) && (
+                
                 <img
                   src={post.image}
                   //alt={thread.text || "Thread image"}
@@ -343,6 +423,7 @@ async function addPostToThread(id, answerpostId) {
     </div>
 
   );
+  */
 }
 
 export default Thread;

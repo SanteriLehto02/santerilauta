@@ -11,3 +11,21 @@
     margin-bottom: 16px;
     background-color: darkgray;
 }
+
+.postToAnswer {
+  display: flex;
+  flex-direction: column; 
+  background-color: #444;
+  gap: 8px;
+}
+
+.postToAnswerId {
+  margin-bottom: 4px;
+}
+
+.postToAnswerRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
